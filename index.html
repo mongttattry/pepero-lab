@@ -394,6 +394,8 @@ h3.sec{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:1.05em;
 #panel .th{flex:none;width:2.6em;height:3.45em;object-fit:cover;border-radius:.25em;border:1px solid #e3e8e6;box-shadow:0 .1em .3em rgba(0,0,0,.08);background:#fff}
 #panel .th.lk{display:flex;align-items:center;justify-content:center;font-style:normal;font-family:'Black Han Sans',sans-serif;color:#c0c8ca;font-size:1.4em;width:1.62em;height:2.15em;background:repeating-linear-gradient(45deg,#f5f7f6,#f5f7f6 4px,#eef1f0 4px,#eef1f0 8px);border:1px dashed #cfd8d6}
 #panel .ttl.sec{border-style:dashed}
+#panel .ttl.tkc.ltd{border-color:#ffb3c6;background:#fff7fa}
+#panel .ttl.tkc.ltd em{color:#c2255c}
 #panel .th.st{border:none;box-shadow:none;background:none;object-fit:contain}
 #panel .th.hh.pp:after{content:'';width:.2em;height:1em;border-radius:.1em;background:linear-gradient(#6b3a22 0 72%,#e8c37a 72%);transform:rotate(25deg)}
 #panel .th.hh{display:flex;align-items:center;justify-content:center;font-style:normal;color:#ff6b9a;font-size:1.6em;width:1.62em;height:2.15em;background:#fff0f5;border-color:#ffc9d8}
@@ -507,6 +509,11 @@ body.dlgOn #endBtn,body.dlgOn #nudges button,body.dlgOn #townUI button{pointer-e
 @keyframes needShake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
 #news{position:absolute;left:50%;top:8.6%;transform:translate(-50%,-.5em);z-index:12;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;background:#fffdf6;border:2px solid #ffd43b;border-radius:1em;padding:.6em .9em;min-width:62%;box-shadow:0 .4em 1em rgba(36,52,58,.18);font-size:.86em;color:#24343a}
 #news.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#voteBn{position:absolute;left:50%;top:8.6%;transform:translateX(-50%);z-index:11;display:none;align-items:center;gap:.45em;white-space:nowrap;text-decoration:none;
+  font-family:'Jua',sans-serif;font-size:.9em;color:#24343a;background:#fff;border:2px solid #ff8fab;border-radius:999px;padding:.4em .5em .4em .9em;box-shadow:0 .2em 0 rgba(194,37,92,.25);transition:opacity .3s}
+#voteBn b{font-weight:400;color:#c2255c}#voteBn .vg{font-size:.8em;background:#ff5c8a;color:#fff;border-radius:999px;padding:.1em .55em}
+#voteBn .vx{border:0;background:none;color:#a3adb0;font-size:1em;padding:0 .2em;cursor:pointer}
+body.newsOn #voteBn,body.hasMission #voteBn{opacity:0;pointer-events:none}
 #tSay{position:absolute;z-index:6;left:0;top:0;max-width:52%;background:#fff;border:2px solid #24343a;border-radius:1em;padding:.45em .8em;font-size:.82em;line-height:1.35;color:#24343a;pointer-events:none;
   transform:translate(-50%,-100%) scale(.6);opacity:0;transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1);box-shadow:0 .25em 0 rgba(36,52,58,.15);word-break:keep-all}
 #tSay.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
@@ -657,6 +664,7 @@ body.dlgOn #tSay{opacity:0!important}
   <div id="tutBlock"></div>
   <div id="mission"></div>
   <div id="news"></div>
+  <a id="voteBn" href="https://hypevibe.co.kr/services/service-e14002d0" target="_blank" rel="noopener"><span class="vg">투표 중</span><span><b>하입소문</b>에서 별점·리뷰로 응원하기 ›</span><button class="vx" aria-label="닫기">✕</button></a>
   <div id="tSay"></div>
   <div id="decor" class="glass"><div class="dhd"><div><div class="kicker">LAB DECOR · 연구실 꾸미기</div><b id="dcTitle">왼쪽 위 벽</b></div><button class="btn" id="dcDone">완료</button></div><div class="dtabs" id="dcTabs"></div><div class="pts" id="dcTiles"></div><small class="dcm" id="dcMsg"></small></div>
   <div id="copied"><div class="cc"><div class="ck">✓</div><b>참가 링크 복사 완료!</b><span>카톡·DM 대화창에 <em>붙여넣기</em> 하세요</span><div class="cn" id="copiedNo"></div></div></div>
@@ -907,8 +915,16 @@ const POSTERS={
   rules:{n:'측정 중… 말풍선',st:1,draw:(g,w,h)=>stkCloud(g,w,h,'측정 중…')},
   map:{n:'시험관',st:1,draw:(g,w,h)=>stkBeaker(g,w,h)},
   guest:{n:'어서 와요 말풍선',st:1,draw:(g,w,h)=>stkOval(g,w,h,'어서 와요!')},
-  cert:{n:'빼빼로 측정기',st:1,draw:(g,w,h)=>stkMeter(g,w,h)}
+  cert:{n:'빼빼로 측정기',st:1,draw:(g,w,h)=>stkMeter(g,w,h)},
+  evstamp:{n:'공개 평가 중 도장',st:1,ltd:1,draw:(g,w,h)=>stkStamp(g,w,h)}
 };
+// 한정 스티커: 빨간 '공개 평가 중' 도장
+function stkStamp(g,w,h){ g.save(); g.translate(128,170); g.rotate(-.16); g.translate(-128,-170);
+  dieCut(g,gg=>{ rrect(gg,22,104,212,132,20); },gg=>{
+    gg.strokeStyle='#e03131'; gg.lineWidth=7; rrect(gg,36,118,184,104,12); gg.stroke(); gg.lineWidth=2.5; rrect(gg,46,128,164,84,8); gg.stroke();
+    gg.fillStyle='#e03131'; gg.textAlign='center'; gg.textBaseline='middle'; gg.font="15px 'Share Tech Mono', monospace"; gg.fillText('LAB-1111 · 2026',128,144);
+    gg.font="40px 'Black Han Sans', sans-serif"; gg.fillText('공개 평가 중',128,180); gg.font="14px 'Jua', sans-serif"; gg.fillText('12.01 – 12.09',128,204); });
+  g.restore(); }
 // 칼선 스티커: 흰 테두리(칼선) + 옅은 그림자 + 검은 선 그림, 배경은 투명
 function dieCut(g,shape,inner){ g.save(); g.shadowColor='rgba(36,52,58,.28)'; g.shadowBlur=10; g.shadowOffsetY=4;
   g.fillStyle='#fff'; g.strokeStyle='#fff'; g.lineJoin='round'; g.lineWidth=26; shape(g); g.stroke(); g.fill(); g.restore();
@@ -2240,6 +2256,7 @@ const TITLES=[   // r: 'ch' 연구원 칭호 · 'host' 연구장 칭호. 같은 
   {r:'host',id:'busy',n:'문전성시 연구실',d:'내 연구실 누적 방문 10명',ok:s=>(s.hv||0)>=10},
   {r:'host',id:'tasty',n:'반응 맛집',d:'내 연구실 반응 5개 받기',ok:s=>(s.hx||0)>=5},
   {r:'host',id:'fort',n:'난공불락',d:'내 연구실 실험 5회 · 성공 0회',ok:s=>s.hp>=5&&s.hs===0},
+  {r:'ch',id:'evwatch',n:'공개 평가 참관인',d:'한정 과제 · 공개 평가 기간 연구실 5곳 방문',ok:()=>store.get('pp_lt',[]).includes('l3')},
   {r:'ch',id:'rookie',n:'신입 연구원',d:'첫 실험 완료',ok:s=>s.n>0},
   {r:'ch',id:'conq',n:'연구동 정복자',d:'공개 연구실 수만큼 실험 도전',ok:s=>{ const N=store.get('pp_pubn',0), own=new Set(store.get('pp_owned',[])); return N>=3&&store.get('pp_tried',[]).filter(id=>!own.has(id)).length>=N; }},
 ];
@@ -2269,10 +2286,18 @@ const TASKS=[{id:'t1',n:'실험 1회 참가',g:1,v:s=>s.n,rw:'rules'},{id:'t2',n
   {id:'t3',n:'내 연구실에 첫 손님',g:1,v:s=>s.hp,rw:'guest'},{id:'t4',n:'내 연구실 실험 3회',g:3,v:s=>s.hp,rw:'heart'},{id:'t5',n:'성공 판정 3회',g:3,v:s=>s.succ,rw:'cert'},
   {id:'t6',n:'퍼펙트 이상 판정 1회',g:1,v:s=>s.succ,rw:'spark'},{id:'t7',n:'충돌 판정 1회',g:1,v:s=>s.t.crash,rw:'broken'},
   {id:'t8',n:'반응 남기기 3회',g:3,v:()=>store.get('pp_rcnt',0),rw:'kiss'},{id:'t9',n:'실험 5회',g:5,v:s=>s.n,rw:'pepero'}];
-const FX={heart:{n:'하트',ch:'♥',c:'#ff6b9a'},spark:{n:'반짝이',ch:'✦',c:'#ffc933'},broken:{n:'깨진 하트',ch:'💔'},kiss:{n:'키스 마크',ch:'💋'},pepero:{n:'빼빼로',pp:1}};
-const rwName=id=>FX[id]?`효과 「${FX[id].n}」`:`스티커 「${POSTERS[id].n}」`;
+const FX={heart:{n:'하트',ch:'♥',c:'#ff6b9a'},spark:{n:'반짝이',ch:'✦',c:'#ffc933'},broken:{n:'깨진 하트',ch:'💔'},kiss:{n:'키스 마크',ch:'💋'},pepero:{n:'빼빼로',pp:1},star:{n:'별빛',ch:'★',c:'#ffd43b',ltd:1}};
+const inEvt=t=>t>=EVT.s&&t<EVT.e;
+const LTASKS=[{id:'l1',n:'공개 평가 기념 실험 3회',g:3,v:s=>s.all.filter(r=>inEvt(r.at||0)).length,rw:'evstamp'},
+  {id:'l2',n:'손님맞이 주간 · 내 연구실 손님 3명',g:3,v:s=>{ const b=store.get('pp_evbase',null); return b?Math.max(0,s.hp-b.hp):0; },rw:'star'},
+  {id:'l3',n:'공개 평가 참관 · 연구실 5곳 방문',g:5,v:()=>{ const own=new Set(store.get('pp_owned',[])); return Object.entries(store.get('pp_visits',{})).filter(([id,e])=>!own.has(id)&&inEvt(e.t||0)).length; },rw:'t:evwatch'}];
+const rwName=id=>id.startsWith('t:')?`칭호 「${(TITLES.find(x=>x.id===id.slice(2))||{}).n}」`:FX[id]?`효과 「${FX[id].n}」`:`스티커 「${POSTERS[id].n}」`;
 const myRewards=()=>store.get('pp_rw',[]);
-function checkTasks(delay=0){ const st=myStats(), got=myRewards(), fresh=TASKS.filter(t=>t.v(st)>=t.g&&!got.includes(t.rw));
+function checkLtd(st,delay){ if(evtState()!=='on') return; if(!store.get('pp_evbase',null)) store.set('pp_evbase',{hp:st.hp,at:Date.now()});
+  const lt=store.get('pp_lt',[]), fresh=LTASKS.filter(t=>!lt.includes(t.id)&&t.v(st)>=t.g); if(!fresh.length) return;
+  store.set('pp_lt',[...lt,...fresh.map(t=>t.id)]); const rw=myRewards(); store.set('pp_rw',[...rw,...fresh.map(t=>t.rw).filter(r=>!r.startsWith('t:')&&!rw.includes(r))]); gaEv('ltask_done',{id:fresh[0].id});
+  setTimeout(()=>{ toast(`한정 과제 달성 · ${rwName(fresh[0].rw)} 획득!`,3200); sfx.ding&&sfx.ding(); },delay+3400); }
+function checkTasks(delay=0){ const st=myStats(); checkLtd(st,delay); const got=myRewards(), fresh=TASKS.filter(t=>t.v(st)>=t.g&&!got.includes(t.rw));
   if(!fresh.length) return; store.set('pp_rw',[...got,...fresh.map(t=>t.rw)]); gaEv('task_done',{n:fresh.length});
   setTimeout(()=>{ toast(`연구 과제 달성 · ${rwName(fresh[0].rw)} 획득!${fresh.length>1?` 외 ${fresh.length-1}개`:''}`,3000); sfx.ding&&sfx.ding(); },delay+3000); }
 function getPst(lab){ const P=(lab&&lab.pst)?lab.pst.slice():[]; while(P.length<4) P.push(null); if(!(lab&&lab.pst)||lab.pst[1]===undefined) P[1]='caution'; return P; }
@@ -2280,7 +2305,7 @@ const SLOTM=()=>[posterL,posterM,posterLD,posterRD];
 function applyDecor(lab){ const P=getPst(lab); SLOTM().forEach((m,i)=>{ const id=P[i]; if(m.userData.bs==null) m.userData.bs=m.scale.x; if(id&&POSTERS[id]){ m.visible=true; m.material.map=posterTex(id); m.material.needsUpdate=true; m.scale.setScalar(m.userData.bs*(POSTERS[id].st?1.35:1)); } else m.visible=false; }); }
 const _pimg={};
 function posterImg(id){ if(_pimg[id]) return _pimg[id]; const t=posterTex(id); try{ _pimg[id]=t.image.toDataURL('image/png'); }catch(e){ _pimg[id]=''; } return _pimg[id]; }
-const rwThumb=id=>FX[id]?`<i class="th hh${FX[id].pp?' pp':''}" style="color:${FX[id].c||'inherit'}">${FX[id].pp?'':FX[id].ch}</i>`:`<img class="th st" src="${posterImg(id)}" alt="">`;
+const rwThumb=id=>id.startsWith('t:')?`<i class="th hh" style="color:#c2255c">🏅</i>`:FX[id]?`<i class="th hh${FX[id].pp?' pp':''}" style="color:${FX[id].c||'inherit'}">${FX[id].pp?'':FX[id].ch}</i>`:`<img class="th st" src="${posterImg(id)}" alt="">`;
 const myFx=()=>{ let f=store.get('pp_fx',''); if(f===1||f==='1') f='heart'; return f&&FX[f]&&myRewards().includes(f)?f:null; };
 let _hfT=0; const _hv=new THREE.Vector3();
 function fxAt(obj,up,id){ const F=FX[id]; if(!F) return; const ar=app.getBoundingClientRect(), rc=canvas.getBoundingClientRect(); obj.getWorldPosition(_hv); _hv.y+=up; _hv.project(camera);
@@ -2294,6 +2319,12 @@ function ambAt(id){ const F=FX[id]; if(!F) return; const L=$('#ambLayer'); if(L.
   d.style.left=(W*(.06+Math.random()*.88))+'px'; d.style.top=(H*(.32+Math.random()*.5))+'px'; d.style.fontSize=(.75+Math.random()*.6)+'em';
   const t=6+Math.random()*4; d.style.setProperty('--t',t+'s'); d.style.setProperty('--o',(.35+Math.random()*.3).toFixed(2)); d.style.setProperty('--sx',((Math.random()-.5)*60)+'px');
   d.style.setProperty('--dy',(-H*(.12+Math.random()*.12))+'px'); d.style.setProperty('--r',((Math.random()-.5)*50)+'deg'); L.append(d); setTimeout(()=>d.remove(),t*1000+100); }
+// 하입소문 공모전 투표 기간: 연구실·연구동 위쪽에 응원 배너 (보상 없음 · 링크만)
+let _voteOn=null;
+function updVote(){ const on=evtState()==='on'&&(S.phase==='lab'||S.phase==='town')&&store.get('pp_vote_x','')!==today();
+  if(on!==_voteOn){ _voteOn=on; $('#voteBn').style.display=on?'flex':'none'; if(on) gaEv('vote_bn_show'); } }
+$('#voteBn').onclick=e=>{ if(e.target.closest('.vx')){ e.preventDefault(); store.set('pp_vote_x',today()); updVote(); return; } gaEv('vote_click'); };
+setInterval(updVote,700);
 function stepHearts(dt){ if(slotHi.visible) slotHi.material.opacity=.55+.45*Math.sin(performance.now()/180); _hfT-=dt; _amT-=dt;
   const roomFx=(S.phase==='lab'||S.phase==='decor')&&lobby.visible&&S.lab&&S.lab.fx&&FX[S.lab.fx]?S.lab.fx:null;
   if(roomFx&&_amT<=0){ _amT=.7+Math.random()*.5; ambAt(roomFx); }
@@ -2302,7 +2333,7 @@ function stepHearts(dt){ if(slotHi.visible) slotHi.material.opacity=.55+.45*Math
   if(S.phase==='town'&&town.me&&f) fxAt(town.me.c.root,6,f); }
 /* ---- 연구실 꾸미기 모드: 연구실이 다 보이는 상태에서 벽 4곳 + 효과 ---- */
 const DEC={slot:0,dirty:false}, SLOTN=['왼쪽 위','오른쪽 위','왼쪽 아래','오른쪽 아래'];
-const taskOf=rw=>TASKS.find(t=>t.rw===rw);
+const taskOf=rw=>TASKS.find(t=>t.rw===rw)||LTASKS.find(t=>t.rw===rw);
 const ICONS={
  ruler:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10 8v4M13.5 8v3M17 8v4"/></svg>',
  brush:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6s.8-1.7 1.9-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg>',
@@ -2354,8 +2385,11 @@ function showNote(tab='title'){
     const done=TASKS.filter(t=>got.includes(t.rw)).length;
     const rows=TASKS.map(t=>{ const v=Math.min(t.g,t.v(st)), ok=got.includes(t.rw), live=es==='on';
       return `<button class="ttl tkc${ok?' on eq2':live?' on':''} nb" tabindex="-1">${rwThumb(t.rw)}<div><b>${t.n}</b><span>${rwName(t.rw)}</span></div><em>${ok?'획득':live?`${v}/${t.g}`:'—'}</em></button>`; }).join('');
-    const secret=[1,2].map(()=>`<button class="ttl tkc nb sec" tabindex="-1"><i class="th lk">?</i><div><b>???</b><span>비공개 · 곧 공개 예정</span></div><em>🔒</em></button>`).join('');
-    body=`<div class="ttls"><div class="tsec">연구 과제 <small>${done}/${TASKS.length}</small></div><div class="per">${per}</div>${rows}<div class="tsec">한정 과제 <small>비공개</small></div><div class="per">특별 과제와 보상이 곧 공개됩니다</div>${secret}<p class="muted" style="grid-column:1/-1;margin-top:.4em">받은 스티커와 효과는 내 연구실의 <b style="font-weight:400;color:#3f9f8e">꾸미기</b> 메뉴에서 붙일 수 있어요.</p></div>`;
+    const evs=evtState(), lt=store.get('pp_lt',[]);
+    const secret=evs==='pre'?[1,2,3].map(()=>`<button class="ttl tkc nb sec" tabindex="-1"><i class="th lk">?</i><div><b>???</b><span>비공개 · 곧 공개 예정</span></div><em>🔒</em></button>`).join('')
+      :LTASKS.map(t=>{ const ok=lt.includes(t.id), v=Math.min(t.g,t.v(st)); return `<button class="ttl tkc ltd${ok?' on eq2':evs==='on'?' on':''} nb" tabindex="-1">${rwThumb(t.rw)}<div><b>${t.n}</b><span>${rwName(t.rw)} · 한정</span></div><em>${ok?'획득':evs==='on'?`${v}/${t.g}`:'종료'}</em></button>`; }).join('');
+    const lper=evs==='pre'?'특별 과제와 보상이 곧 공개됩니다':evs==='on'?'12/1 ~ 12/9 공개 평가 기간에만 받을 수 있어요':'기간이 끝났어요 · 받은 보상은 계속 쓸 수 있어요';
+    body=`<div class="ttls"><div class="tsec">연구 과제 <small>${done}/${TASKS.length}</small></div><div class="per">${per}</div>${rows}<div class="tsec">한정 과제 <small>${evs==='pre'?'비공개':`${LTASKS.filter(t=>lt.includes(t.id)).length}/${LTASKS.length}`}</small></div><div class="per">${lper}</div>${secret}<p class="muted" style="grid-column:1/-1;margin-top:.4em">받은 스티커와 효과는 내 연구실의 <b style="font-weight:400;color:#3f9f8e">꾸미기</b> 메뉴에서 붙일 수 있어요.</p></div>`;
   } else if(tab==='visit'){
     const own=new Set(store.get('pp_owned',[])), V=Object.entries(store.get('pp_visits',{})).filter(([id])=>!own.has(id)).sort((a,b)=>b[1].t-a[1].t);
     const info=id=>{ const r=recsOf(id), ok=r.filter(x=>x.tier!=='crash'); return r.length?(ok.length?`최고 ${fmtG(Math.min(...ok.map(x=>x.gap)))}mm`:`실험 ${r.length}회`):'아직 실험 전'; };
@@ -2439,6 +2473,14 @@ async function showLab(){
       gaEv('owner_news',{p:dp,v:dv}); setTimeout(()=>{ if(S.phase!=='lab'||my!==FLOW) return; nw.classList.add('on'); sfx.ding&&sfx.ding(); document.body.classList.add('newsOn'); },900);
       clearTimeout(S.newsT); S.newsT=setTimeout(()=>{ nw.classList.remove('on'); document.body.classList.remove('newsOn'); },6500); nw.onclick=()=>{ nw.classList.remove('on'); document.body.classList.remove('newsOn'); }; } }
   S.ownPrev=null;
+  // 공개 평가 기간 특별 미션 안내 (한 번만)
+  if(evtState()==='on'){ if(!store.get('pp_evbase',null)) store.set('pp_evbase',{hp:myStats().hp,at:Date.now()});
+    if(!store.get('pp_evnote',0)&&!fgNew&&!document.body.classList.contains('forceJoin')&&!document.body.classList.contains('newsOn')&&store.get('pp_tut',0)){ store.set('pp_evnote',1);
+      const nw=$('#news'); setTimeout(()=>{ if(S.phase!=='lab'||my!==FLOW||document.body.classList.contains('newsOn')) return;
+        nw.innerHTML=`<div class="nk">SPECIAL MISSION · ~12/9</div><div class="nl"><span><b style="margin:0">특별 미션 진행 중!</b></span><span>한정 과제 클리어하고 한정 보상 받아 가세요</span></div>`;
+        nw.classList.add('on'); sfx.ding&&sfx.ding(); document.body.classList.add('newsOn'); gaEv('evt_news');
+        nw.onclick=()=>{ nw.classList.remove('on'); document.body.classList.remove('newsOn'); if(S.phase==='lab') showNote('task'); };
+        clearTimeout(S.newsT); S.newsT=setTimeout(()=>{ nw.classList.remove('on'); document.body.classList.remove('newsOn'); },7000); },1200); } }
   if(fgNew){ store.set(fgKey,1); gaEv('first_guest',{n:guests});
     const first=recs.slice().sort((a,b)=>(a.at||0)-(b.at||0))[0], who=first?`<b>${esc(first.n)}</b> 연구원`:'손님';
     setTimeout(async()=>{ if(S.phase!=='lab'||my!==FLOW) return; sfx.ding&&sfx.ding();
